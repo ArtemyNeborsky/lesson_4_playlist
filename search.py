@@ -25,16 +25,13 @@ def get_songs(data):
             "song_release": song["result"].get("release_date_for_display")
         }
         songs_data.append(song_info)
-    return songs_data
-
-
-def print_songs_info(songs_data):
     for song in songs_data:
         print(f"  Название: {song['song_name']}")
         print(f"  Артист(ы): {song['song_artist']}")
         print(f"  Ссылка на аннотации: {song['annotations_link']}")
         print(f"  Обложка: {song['song_art']}")
         print(f"  Дата релиза: {song['song_release']}\n")
+    return songs_data
 
 
 def main():
@@ -43,13 +40,11 @@ def main():
     parser = argparse.ArgumentParser(description="Прогрмма позволяет сразу получить обложки, текста и названия песен по запросу")
     parser.add_argument("-q", "--query", help="Введите ваш запрос", required=True)
     args = parser.parse_args()
-    return api_key, args
+    data = search_songs(args.query, api_key)
+    songs_data = get_songs(data)
+    tools.download_art(songs_data)
+    tools.get_lyrics_and_save(songs_data)
 
 
 if __name__ == "__main__":
-    api_key, args = main()
-    data = search_songs(args.query, api_key)
-    songs_data = get_songs(data)
-    print_songs_info(songs_data)
-    tools.download_art(songs_data)
-    tools.get_lyrics_and_save(songs_data)
+    main()
